@@ -29,9 +29,9 @@ fi
 readonly TOOLCHAIN_PATH=$(swiftly run which swiftc +${SWIFT_VERSION} | xargs dirname | xargs dirname | xargs dirname)
 
 function swiftBuild {
-    unset ANDROID_NDK_HOME
+    export ANDROID_NDK_HOME="${ANDROID_NDK_PATH}"
     swiftly run swift build \
-        --swift-sdk ${TARGET_TRIPLE} +${SWIFT_VERSION} \
+        --swift-sdk ${SWIFT_ANDROID_SDK} --triple ${TARGET_TRIPLE} +${SWIFT_VERSION} \
         --scratch-path ${SCRATCH_PATH} \
         -c ${BUILD_TYPE} \
         -Xcc -fPIC \
@@ -42,9 +42,11 @@ function swiftBuild {
 
 swiftBuild $@
 
-# Speed up subsequent incremental builds
-cp -f ${SCRATCH_PATH}/${BUILD_TYPE}.yaml ${SCRATCH_PATH}/${ANDROID_ABI}-${BUILD_TYPE}.yaml
-cp -f ${SCRATCH_PATH}/build.db ${SCRATCH_PATH}/${ANDROID_ABI}-${BUILD_TYPE}.db
+# Speed up subsequent incremental builds (the llbuild files; newer SwiftPM keeps its state elsewhere)
+if [ -f ${SCRATCH_PATH}/${BUILD_TYPE}.yaml ]; then
+    cp -f ${SCRATCH_PATH}/${BUILD_TYPE}.yaml ${SCRATCH_PATH}/${ANDROID_ABI}-${BUILD_TYPE}.yaml
+    cp -f ${SCRATCH_PATH}/build.db ${SCRATCH_PATH}/${ANDROID_ABI}-${BUILD_TYPE}.db
+fi
 
 if [ "$LIBRARY_OUTPUT_DIRECTORY" ]
 then
