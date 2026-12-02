@@ -13,7 +13,7 @@ readonly SWIFT_ANDROID_SDK_CHECKSUM="a78839edf4ec161e03b9f1e22a0ef94e565ece3f3ce
 
 swiftly install "${SWIFT_VERSION}"
 
-readonly NDK_VERSION="27.1.12297006"
+readonly NDK_VERSION="30.0.16248370"
 readonly ANDROID_NDK_PATH="${ANDROID_NDK_PATH:-/usr/local/ndk/${NDK_VERSION}}"
 if [[ ! `cat "${ANDROID_NDK_PATH}/CHANGELOG.md" 2> /dev/null` ]]; then
     log "no ndk found under ANDROID_NDK_PATH=${ANDROID_NDK_PATH}"
@@ -30,7 +30,10 @@ then
         --checksum ${SWIFT_ANDROID_SDK_CHECKSUM}
 fi
 
-if [ ! -d "${SWIFT_SDK_BUNDLE_PATH}/swift-android/ndk-sysroot/usr/include" ]
+# Linked again whenever it is another NDK's: the headers Swift sees must be those of the NDK the app builds with.
+readonly LINKED_NDK_INCLUDE=$(realpath "${SWIFT_SDK_BUNDLE_PATH}/swift-android/ndk-sysroot/usr/include" 2> /dev/null)
+readonly NDK_INCLUDE=$(realpath "${ANDROID_NDK_PATH}"/toolchains/llvm/prebuilt/*/sysroot/usr/include)
+if [ "${LINKED_NDK_INCLUDE}" != "${NDK_INCLUDE}" ]
 then
     log "Setting up Android NDK sysroot in SDK bundle..."
     ANDROID_NDK_HOME="${ANDROID_NDK_PATH}" "${SWIFT_SDK_BUNDLE_PATH}/swift-android/scripts/setup-android-sdk.sh"
