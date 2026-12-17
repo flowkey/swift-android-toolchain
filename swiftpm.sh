@@ -31,6 +31,7 @@ readonly TOOLCHAIN_PATH=$(swiftly run which swiftc +${SWIFT_VERSION} | xargs dir
 function swiftBuild {
     # SwiftPM finds the NDK through ANDROID_NDK_ROOT first, which GitHub's Ubuntu runners point at an older NDK.
     export ANDROID_NDK_ROOT="${ANDROID_NDK_PATH}"
+    export ANDROID_BUILD=true
     swiftly run swift build \
         --swift-sdk ${SWIFT_ANDROID_SDK} --triple ${TARGET_TRIPLE} +${SWIFT_VERSION} \
         --scratch-path ${SCRATCH_PATH} \
